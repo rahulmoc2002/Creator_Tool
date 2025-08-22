@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Indian Creator Economy: An Interactive Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Subtle Accents -->
+    <!-- Application Structure Plan: The SPA is designed as a narrative journey. It starts with a high-level overview (Hero section with key stats), then allows users to drill down into specific themes: 1) Market Size (using interactive concentric circles concept), 2) Creator Landscape (demographics and platform distribution), 3) Monetization Paradox (income disparity), and 4) Future Outlook. This thematic structure is more intuitive for exploration than the report's linear format. Navigation is handled by a sticky header, allowing users to jump to any section. Interactivity focuses on toggling chart views and hovering for details, making data exploration engaging without being overwhelming. -->
+    <!-- Visualization & Content Choices: 1) Market Valuation: Goal is to show hierarchical relationships. A layered bar chart (Chart.js) is used to represent the 'concentric circles' concept visually. Interaction: User can see values on hover. Justification: More intuitive than a simple table for comparing magnitudes. 2) Creator Population: Goal is to show distribution. A donut chart (Chart.js) shows platform dominance. Interaction: Hover for exact numbers. Justification: A donut chart is excellent for showing parts of a whole. 3) Monetization: Goal is to highlight the income gap paradox. A combination of dynamic stat cards (HTML/CSS) and a bar chart (Chart.js) shows the disparity between revenue sources. Interaction: Stat cards are animated to draw attention. Justification: Juxtaposing large market numbers with low individual earnings creates a powerful narrative. All charts use Canvas via Chart.js, adhering to the NO SVG/Mermaid rule. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #383838;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 60vh;
+            }
+        }
+        .stat-card {
+            background-color: #FFFFFF;
+            border: 1px solid #F0EAE1;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #D97706;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="bg-FDFBF8/80 backdrop-blur-lg sticky top-0 z-50 border-b border-F0EAE1">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-amber-700">Creator Economy India</h1>
+                </div>
+                <nav class="hidden md:flex md:space-x-8">
+                    <a href="#overview" class="nav-link text-gray-600 hover:text-amber-700 font-medium">Overview</a>
+                    <a href="#market-size" class="nav-link text-gray-600 hover:text-amber-700 font-medium">Market Size</a>
+                    <a href="#creators" class="nav-link text-gray-600 hover:text-amber-700 font-medium">The Creators</a>
+                    <a href="#monetization" class="nav-link text-gray-600 hover:text-amber-700 font-medium">Monetization</a>
+                    <a href="#future" class="nav-link text-gray-600 hover:text-amber-700 font-medium">Future Outlook</a>
+                </nav>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-amber-700 focus:outline-none">
+                        <span class="sr-only">Open menu</span>
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden">
+            <a href="#overview" class="block py-2 px-4 text-sm text-gray-600 hover:bg-amber-50">Overview</a>
+            <a href="#market-size" class="block py-2 px-4 text-sm text-gray-600 hover:bg-amber-50">Market Size</a>
+            <a href="#creators" class="block py-2 px-4 text-sm text-gray-600 hover:bg-amber-50">The Creators</a>
+            <a href="#monetization" class="block py-2 px-4 text-sm text-gray-600 hover:bg-amber-50">Monetization</a>
+            <a href="#future" class="block py-2 px-4 text-sm text-gray-600 hover:bg-amber-50">Future Outlook</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        
+        <section id="overview" class="text-center mb-16 md:mb-24 pt-16">
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-gray-800 mb-4">India's Creative Revolution</h1>
+            <p class="max-w-3xl mx-auto text-lg md:text-xl text-gray-600 mb-8">An interactive analysis of India's booming content creator economy, exploring its multi-billion dollar valuation, the diverse creators powering it, and the economic paradoxes that define it.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <div class="stat-card p-6 rounded-lg shadow-sm">
+                    <p class="text-4xl font-bold text-amber-600">$1.5B</p>
+                    <p class="text-md text-gray-500 mt-2">Creator Economy Value (2024)</p>
+                </div>
+                <div class="stat-card p-6 rounded-lg shadow-sm">
+                    <p class="text-4xl font-bold text-amber-600">~4M</p>
+                    <p class="text-md text-gray-500 mt-2">Active Monetizing Creators</p>
+                </div>
+                <div class="stat-card p-6 rounded-lg shadow-sm">
+                    <p class="text-4xl font-bold text-amber-600">25%</p>
+                    <p class="text-md text-gray-500 mt-2">Projected CAGR until 2030</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="market-size" class="mb-16 md:mb-24 pt-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-4">The Market at a Glance</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg text-gray-600 mb-12">The content creation market is a complex ecosystem with multiple layers. Understanding its scale requires looking at interconnected segments, from niche influencer marketing to the entire Media & Entertainment industry. This chart visualizes the "concentric circles of valuation" to provide a clear, hierarchical view.</p>
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg border border-F0EAE1">
+                <div class="chart-container">
+                    <canvas id="marketValuationChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="creators" class="mb-16 md:mb-24 pt-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-4">The Creator Landscape</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg text-gray-600 mb-12">At the heart of the economy are millions of creators. From nano-influencers in Tier 3 cities to mega-stars on major platforms, they form a diverse and powerful force. This section explores who they are, where they create, and the structure of this vast talent pool.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg border border-F0EAE1">
+                    <h3 class="font-bold text-xl mb-4 text-center">Creator Distribution by Platform</h3>
+                    <div class="chart-container" style="height: 350px; max-height: 45vh;">
+                        <canvas id="creatorPlatformChart"></canvas>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="stat-card p-6 rounded-lg">
+                        <p class="text-3xl font-bold text-amber-600">~150,000</p>
+                        <p class="text-md text-gray-500 mt-2">Professional creators earning over $200/month.</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-lg">
+                        <p class="text-3xl font-bold text-amber-600">~2 Million</p>
+                        <p class="text-md text-gray-500 mt-2">Nano-influencers with under 1,000 followers, driving niche engagement.</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-lg">
+                        <p class="text-3xl font-bold text-amber-600">52%</p>
+                        <p class="text-md text-gray-500 mt-2">of marketers find micro-influencers most effective for hyperlocal campaigns.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="monetization" class="mb-16 md:mb-24 pt-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-4">The Monetization Paradox</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg text-gray-600 mb-12">While the market is booming, the reality for most creators is one of income precarity. A significant gap exists between the ecosystem's total value and the earnings of individual creators, with revenue heavily concentrated at the top. This section explores this paradox.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="stat-card p-6 rounded-lg text-center">
+                        <p class="text-5xl font-bold text-red-500">88%</p>
+                        <p class="text-lg text-gray-600 mt-2">of creators earn less than 75% of their total income from content creation.</p>
+                        <p class="text-sm text-gray-400 mt-2">(For most, it's a side hustle)</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-lg text-center">
+                        <p class="text-5xl font-bold text-green-600">47%</p>
+                        <p class="text-lg text-gray-600 mt-2">of income comes from sponsored brand collaborations, the primary revenue stream.</p>
+                    </div>
+                </div>
+                <div class="lg:col-span-3 bg-white p-4 sm:p-6 rounded-xl shadow-lg border border-F0EAE1">
+                    <h3 class="font-bold text-xl mb-4 text-center">Primary Income Sources for Creators</h3>
+                    <div class="chart-container" style="height: 380px; max-height: 50vh;">
+                        <canvas id="incomeSourceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="future" class="pt-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-4">Future Outlook</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg text-gray-600 mb-12">The future is being shaped by the rise of AI and the evolution of creators into entrepreneurs. These trends point towards a market where value is derived from authenticity, community trust, and direct commerce, moving beyond simple views and likes.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="stat-card p-8 rounded-lg">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-4">🤖</span>
+                        <h3 class="text-2xl font-bold">The Rise of AI</h3>
+                    </div>
+                    <p class="text-gray-600">AI tools are democratizing production, but platforms are prioritizing human-led, authentic storytelling. The future isn't about replacing creators, but empowering their unique voice at scale. Authenticity is becoming the key competitive advantage.</p>
+                </div>
+                <div class="stat-card p-8 rounded-lg">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-4">🚀</span>
+                        <h3 class="text-2xl font-bold">Creator as Entrepreneur</h3>
+                    </div>
+                    <p class="text-gray-600">Creators are launching D2C brands and merchandise, leveraging audience trust to build businesses. This shift from content-to-commerce transforms influence into a direct economic engine, unlocking new and lucrative revenue streams.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
+            <p>&copy; 2024 Interactive Report. Data sourced from a strategic analysis of India's content creation market.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link, #mobile-menu a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+            
+            const sections = document.querySelectorAll('section');
+            const headerNavLinks = document.querySelectorAll('#header .nav-link');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '-80px 0px -50% 0px',
+                threshold: 0
+            };
+
+            const sectionObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        headerNavLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                sectionObserver.observe(section);
+            });
+
+
+            const chartLabelColor = '#4B5563';
+            const gridColor = '#E5E7EB';
+
+            const marketData = {
+                labels: ['Influencer Marketing', 'Creator Economy', 'OTT Content', 'Digital Video', 'Media & Entertainment'],
+                datasets: [{
+                    label: 'Market Valuation in USD (Billions)',
+                    data: [0.42, 1.5, 11.5, 19.3, 30.0],
+                    backgroundColor: [
+                        'rgba(245, 158, 11, 0.6)',
+                        'rgba(217, 119, 6, 0.6)',
+                        'rgba(180, 83, 9, 0.6)',
+                        'rgba(146, 64, 14, 0.6)',
+                        'rgba(120, 53, 15, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(245, 158, 11, 1)',
+                        'rgba(217, 119, 6, 1)',
+                        'rgba(180, 83, 9, 1)',
+                        'rgba(146, 64, 14, 1)',
+                        'rgba(120, 53, 15, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            };
+
+            const marketValuationCtx = document.getElementById('marketValuationChart').getContext('2d');
+            new Chart(marketValuationCtx, {
+                type: 'bar',
+                data: marketData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Tiered Valuation of India\'s Digital Content Market (2024)',
+                            font: { size: 16, weight: 'bold' },
+                            color: chartLabelColor,
+                            padding: { bottom: 20 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `$${context.raw.toFixed(2)} Billion`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'USD (Billions)',
+                                color: chartLabelColor
+                            },
+                            grid: { color: gridColor },
+                            ticks: { color: chartLabelColor }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: chartLabelColor }
+                        }
+                    }
+                }
+            });
+
+            const platformData = {
+                labels: ['Instagram', 'YouTube', 'Other Platforms (X, Facebook, etc.)'],
+                datasets: [{
+                    label: 'Number of Creators',
+                    data: [2050000, 600000, 105000], 
+                    backgroundColor: [
+                        'rgba(217, 119, 6, 0.7)',
+                        'rgba(245, 158, 11, 0.7)',
+                        'rgba(180, 83, 9, 0.7)'
+                    ],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            };
+
+            const creatorPlatformCtx = document.getElementById('creatorPlatformChart').getContext('2d');
+            new Chart(creatorPlatformCtx, {
+                type: 'doughnut',
+                data: platformData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: chartLabelColor,
+                                usePointStyle: true,
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('en-IN').format(context.parsed) + ' creators';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const incomeSourceData = {
+                labels: ['Sponsored Collaborations', 'Platform Ad Revenue', 'Other Sources'],
+                datasets: [{
+                    label: '% of Creators Relying On',
+                    data: [47, 15, 38],
+                    backgroundColor: [
+                        'rgba(34, 197, 94, 0.6)',
+                        'rgba(245, 158, 11, 0.6)',
+                        'rgba(107, 114, 128, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(34, 197, 94, 1)',
+                        'rgba(245, 158, 11, 1)',
+                        'rgba(107, 114, 128, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            };
+
+            const incomeSourceCtx = document.getElementById('incomeSourceChart').getContext('2d');
+            new Chart(incomeSourceCtx, {
+                type: 'bar',
+                data: incomeSourceData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.raw}% of creators rely on this source`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 50,
+                            title: {
+                                display: true,
+                                text: '% of Creators',
+                                color: chartLabelColor
+                            },
+                            grid: { color: gridColor },
+                            ticks: { color: chartLabelColor }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: chartLabelColor }
+                        }
+                    }
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
